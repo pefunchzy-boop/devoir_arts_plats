@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résonance de Cuivre — Installation Sonore</title>
+    <!-- Polices éditoriales Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0a09;
+            color: #f5f5f4;
+        }
+        .font-serif-art {
+            font-family: 'Cormorant Garamond', serif;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- En-tête / Notice de Musée -->
+    <header class="w-full max-w-4xl mx-auto px-6 pt-10 flex flex-col md:flex-row md:items-end justify-between border-b border-stone-800/60 pb-6 gap-6">
+        <div>
+            <span class="text-xs uppercase tracking-[0.3em] text-amber-600/90 font-medium">Devoir d'Arts Plastiques</span>
+            <h1 class="font-serif-art text-4xl md:text-5xl font-light tracking-wide mt-2 text-stone-100">
+                Résonance de Cuivre
+            </h1>
+        </div>
+        <div class="max-w-xs text-xs text-stone-400 font-light leading-relaxed">
+            <p><strong class="font-medium text-stone-300">Matière & Vibration :</strong> Exploration plastique de la matérialité acoustique des cuivres orchestraux par captation directe ou source enregistrée.</p>
+        </div>
+    </header>
+
+    <!-- Scène Centrale (Installation) -->
+    <main class="relative flex-grow flex items-center justify-center px-4 overflow-hidden py-6">
+        
+        <!-- Panneau de contrôle / Cartel d'exposition -->
+        <div id="control-panel" class="absolute z-30 flex flex-col items-center text-center p-8 bg-stone-900/95 border border-stone-800 backdrop-blur-xl shadow-2xl rounded-none max-w-md w-full transition-all duration-500">
+            
+            <!-- Sélecteur de mode (Onglets) -->
+            <div class="flex border-b border-stone-800 w-full mb-6 text-xs uppercase tracking-[0.2em]">
+                <button id="tab-mic" class="flex-1 pb-3 text-amber-500 border-b-2 border-amber-500 font-medium cursor-pointer transition-colors">
+                    Microphone
+                </button>
+                <button id="tab-mp3" class="flex-1 pb-3 text-stone-500 border-b-2 border-transparent font-medium cursor-pointer transition-colors hover:text-stone-300">
+                    Fichier Audio (.mp3)
+                </button>
+            </div>
+
+            <!-- Contenu Onglet Micro -->
+            <div id="view-mic" class="w-full flex flex-col items-center">
+                <span class="font-serif-art italic text-amber-500/80 text-base mb-2">Mode Direct</span>
+                <p class="text-xs text-stone-400 mb-6 leading-relaxed">
+                    Autorisez le microphone pour matérialiser les ondes sonores de votre voix ou d'un instrument en temps réel.
+                </p>
+                <button id="start-mic-btn" class="w-full py-3 bg-stone-100 text-stone-950 text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 hover:bg-amber-500 cursor-pointer">
+                    Lancer l'écoute micro
+                </button>
+            </div>
+
+            <!-- Contenu Onglet MP3 -->
+            <div id="view-mp3" class="w-full hidden flex-col items-center">
+                <span class="font-serif-art italic text-amber-500/80 text-base mb-2">Mode Fichier</span>
+                <p class="text-xs text-stone-400 mb-5 leading-relaxed">
+                    Sélectionnez un fichier audio ou musical (.mp3, .wav) pour piloter la sculpture de cuivre.
+                </p>
+                
+                <label class="w-full py-3 px-4 border border-dashed border-stone-700 bg-stone-950/50 text-xs text-stone-300 tracking-wider uppercase cursor-pointer hover:border-amber-500 transition-colors mb-4 flex items-center justify-center space-x-2">
+                    <span>Choisir un fichier .mp3</span>
+                    <input type="file" id="mp3-file-input" accept="audio/*" class="hidden">
+                </label>
+
+                <div id="mp3-player-controls" class="w-full hidden flex flex-col items-center space-y-3">
+                    <p id="file-name" class="text-xs text-amber-400 font-mono truncate max-w-xs"></p>
+                    <audio id="audio-element" class="hidden" controls></audio>
+                    <button id="play-mp3-btn" class="w-full py-3 bg-amber-500 text-stone-950 text-xs uppercase tracking-[0.2em] font-bold transition-all duration-300 hover:bg-amber-400 cursor-pointer">
+                        Jouer / Réagir au .mp3
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Canvas d'affichage -->
+        <div class="relative w-80 h-80 md:w-[450px] md:h-[450px] flex items-center justify-center">
+            <div id="ambient-glow" class="absolute inset-0 rounded-full bg-amber-600/5 blur-[100px] transition-all duration-300 pointer-events-none"></div>
+            <canvas id="canvas" class="w-full h-full"></canvas>
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="w-full max-w-4xl mx-auto px-6 py-6 border-t border-stone-800/60 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+        <div class="flex items-center space-x-3">
+            <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-stone-600"></span>
+            <span id="status-text" class="tracking-widest uppercase text-[10px]">Système en veille</span>
+        </div>
+        <div class="font-serif-art italic text-stone-400">
+            Matière sonore — Forme & Fréquence
+        </div>
+    </footer>
+
+    <!-- Script de gestion Audio (Micro & MP3) et Animation -->
+    <script>
+        // Éléments UI Onglets
+        const tabMic = document.getElementById('tab-mic');
+        const tabMp3 = document.getElementById('tab-mp3');
+        const viewMic = document.getElementById('view-mic');
+        const viewMp3 = document.getElementById('view-mp3');
+
+        tabMic.addEventListener('click', () => {
+            tabMic.className = "flex-1 pb-3 text-amber-500 border-b-2 border-amber-500 font-medium cursor-pointer transition-colors";
+            tabMp3.className = "flex-1 pb-3 text-stone-500 border-b-2 border-transparent font-medium cursor-pointer transition-colors hover:text-stone-300";
+            viewMic.classList.remove('hidden');
+            viewMp3.classList.add('hidden');
+        });
+
+        tabMp3.addEventListener('click', () => {
+            tabMp3.className = "flex-1 pb-3 text-amber-500 border-b-2 border-amber-500 font-medium cursor-pointer transition-colors";
+            tabMic.className = "flex-1 pb-3 text-stone-500 border-b-2 border-transparent font-medium cursor-pointer transition-colors hover:text-stone-300";
+            viewMp3.classList.remove('hidden');
+            viewMic.classList.add('hidden');
+        });
+
+        // Contrôles Audio & Canvas
+        const controlPanel = document.getElementById('control-panel');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const canvas = document.getElementById('canvas');
+        const ambientGlow = document.getElementById('ambient-glow');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let audioCtx, analyser, sourceNode, dataArray;
+        let active = false;
+        let radius = 120;
+        let currentRadius = radius;
+        let phase = 0;
+
+        // --- MODE MICROPHONE ---
+        const startMicBtn = document.getElementById('start-mic-btn');
+        startMicBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                initAudioContext();
+                sourceNode = audioCtx.createMediaStreamSource(stream);
+                sourceNode.connect(analyser);
+                
+                startUI("Microphone actif en direct");
+            } catch (e) {
+                console.error(e);
+                alert('Accès au microphone refusé ou non supporté.');
+            }
+        });
+
+        // --- MODE MP3 ---
+        const mp3FileInput = document.getElementById('mp3-file-input');
+        const mp3PlayerControls = document.getElementById('mp3-player-controls');
+        const fileNameDisplay = document.getElementById('file-name');
+        const audioElement = document.getElementById('audio-element');
+        const playMp3Btn = document.getElementById('play-mp3-btn');
+
+        mp3FileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileNameDisplay.textContent = file.name;
+            const fileURL = URL.createObjectURL(file);
+            audioElement.src = fileURL;
+            mp3PlayerControls.classList.remove('hidden');
+        });
+
+        playMp3Btn.addEventListener('click', () => {
+            if (!audioCtx) {
+                initAudioContext();
+                sourceNode = audioCtx.createMediaElementSource(audioElement);
+                sourceNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+            }
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (audioElement.paused) {
+                audioElement.play();
+                playMp3Btn.textContent = "Pause / Suspendre";
+                startUI(`Lecture : ${fileNameDisplay.textContent}`);
+            } else {
+                audioElement.pause();
+                playMp3Btn.textContent = "Reprendre la lecture";
+                statusText.textContent = "Lecture en pause";
+            }
+        });
+
+        function initAudioContext() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 512;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+        }
+
+        function startUI(statusMsg) {
+            controlPanel.style.opacity = '0';
+            setTimeout(() => controlPanel.style.display = 'none', 500);
+
+            statusDot.classList.remove('bg-stone-600');
+            statusDot.classList.add('bg-amber-500', 'animate-pulse');
+            statusText.textContent = statusMsg;
+            statusText.classList.add('text-stone-300');
+
+            if (!active) {
+                active = true;
+                render();
+            }
+        }
+
+        function render() {
+            if (!active) return;
+            requestAnimationFrame(render);
+
+            if (analyser && dataArray) {
+                analyser.getByteFrequencyData(dataArray);
+            }
+
+            let sum = 0;
+            if (dataArray) {
+                for(let i = 0; i < dataArray.length; i++) {
+                    sum += dataArray[i];
+                }
+            }
+            let avg = dataArray ? sum / dataArray.length : 0;
+
+            let targetRadius = radius + (avg * 0.45);
+            currentRadius += (targetRadius - currentRadius) * 0.15;
+
+            phase += 0.02;
+            let floatY = Math.sin(phase) * 6;
+            let floatX = Math.cos(phase * 0.7) * 4;
+
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + floatX;
+            const cy = h / 2 + floatY;
+
+            ambientGlow.style.transform = `scale(${1 + avg / 120})`;
+            ambientGlow.style.opacity = 0.08 + (avg / 255) * 0.35;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const grad = ctx.createRadialGradient(
+                cx - currentRadius * 0.35, cy - currentRadius * 0.35, currentRadius * 0.05,
+                cx, cy, currentRadius
+            );
+            grad.addColorStop(0, '#fffbeb');
+            grad.addColorStop(0.25, '#fde047');
+            grad.addColorStop(0.5, '#d97706');
+            grad.addColorStop(0.8, '#92400e');
+            grad.addColorStop(1, '#451a03');
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(217, 119, 6, 0.4)';
+            ctx.shadowBlur = 30 + avg * 0.4;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, currentRadius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            if (avg > 15) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius + (avg * 0.4), 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(245, 158, 11, ${0.4 - (avg / 600)})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius + (avg * 0.8), 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(217, 119, 6, ${0.2 - (avg / 800)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+    </script>
+</body>
+</html>
